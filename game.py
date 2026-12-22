@@ -1,4 +1,4 @@
-from ai import random_strategy
+from ai import random_strategy, greedy_strategy
 
 
 from board import BLACK, WHITE, initial_board, print_board
@@ -92,9 +92,15 @@ def play(black_strategy, white_strategy):
 if __name__ == "__main__":
 
     print("Welcome to Othello!")
+    print()
+
     print("1. Human vs Human")
-    print("2. Human vs Computer")
-    print("3. Computer vs Computer")
+    print("2. Human vs Computer (Random)")
+    print("3. Human vs Computer (Greedy)")
+    print("4. Computer (Random) vs Computer (Random)")
+    print("5. Computer (Random) vs Computer (Greedy)")
+    print("6. Computer (Greedy) vs Computer (Greedy)")
+    print()
 
     while True:
 
@@ -109,12 +115,20 @@ if __name__ == "__main__":
             break
 
         elif choice == "3":
+            play(human_strategy, greedy_strategy)
+            break
+
+        elif choice == "4":
             play(random_strategy, random_strategy)
+            break
+
+        elif choice == "5":
+            play(random_strategy, greedy_strategy)
+            break
+
+        elif choice == "6":
+            play(greedy_strategy, greedy_strategy)
             break
 
         else:
             print("Invalid choice. Try again.")
-
-
-
-

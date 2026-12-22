@@ -1,3 +1,4 @@
+from ai import random_strategy, greedy_strategy
 import unittest
 
 from board import (
@@ -22,7 +23,7 @@ from rules import (
 
 from score import score, score_diff, get_winner
 
-from ai import random_strategy
+
 
 
 class TestEngine(unittest.TestCase):
@@ -216,6 +217,53 @@ class TestEngine(unittest.TestCase):
         original = [row.copy() for row in self.board]
 
         random_strategy(self.board, BLACK)
+
+        self.assertEqual(self.board, original)
+
+    # 17. Greedy selects a legal move
+    def test_greedy_strategy_legal_move(self):
+        moves = legal_moves(self.board, BLACK)
+
+        selected = greedy_strategy(self.board, BLACK)
+
+        self.assertIn(selected, moves)
+
+    # 18. Greedy selects the maximum capture
+    def test_greedy_maximum_capture(self):
+        board = [
+            [EMPTY for _ in range(BOARD_SIZE)]
+            for _ in range(BOARD_SIZE)
+        ]
+
+        board[0][1] = WHITE
+        board[0][2] = BLACK
+
+        board[4][1] = WHITE
+        board[4][2] = WHITE
+        board[4][3] = WHITE
+        board[4][4] = BLACK
+
+        self.assertEqual(
+            greedy_strategy(board, BLACK),
+            (4, 0)
+        )
+
+    # 19. Greedy handles unavailable moves
+    def test_greedy_strategy_no_moves(self):
+        board = [
+            [BLACK for _ in range(BOARD_SIZE)]
+            for _ in range(BOARD_SIZE)
+        ]
+
+        self.assertIsNone(
+            greedy_strategy(board, WHITE)
+        )
+
+    # 20. Greedy does not modify the board
+    def test_greedy_strategy_board_unchanged(self):
+        original = [row.copy() for row in self.board]
+
+        greedy_strategy(self.board, BLACK)
 
         self.assertEqual(self.board, original)
 
