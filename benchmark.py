@@ -1,5 +1,6 @@
 import random
 from time import perf_counter
+from functools import partial
 
 from board import BLACK, WHITE, initial_board
 
@@ -7,7 +8,7 @@ from rules import make_move, next_player
 
 from score import score, get_winner
 
-from ai import random_strategy, greedy_strategy
+from ai import random_strategy, greedy_strategy,minimax_strategy
 
 def simulate_game(black_strategy, white_strategy):
 
@@ -62,31 +63,40 @@ def simulate_game(black_strategy, white_strategy):
         black_moves,
         white_moves
     )
-def run_benchmark(total_games, seed=42):
+def run_benchmark(
+    strategy1,
+    strategy2,
+    name1,
+    name2,
+    total_games=10,
+    seed=42
+):
 
     if total_games <= 0:
         raise ValueError("Number of games must be positive")
 
     random.seed(seed)
 
-    random_wins = 0
-    greedy_wins = 0
+    wins = [0, 0]
     draws = 0
 
-    random_time = 0.0
-    greedy_time = 0.0
+    total_time = [0.0, 0.0]
+    total_moves = [0, 0]
 
-    random_moves = 0
-    greedy_moves = 0
+    names = [name1, name2]
+    strategies = [strategy1, strategy2]
 
     for game_number in range(total_games):
 
         if game_number % 2 == 0:
-            black_strategy = random_strategy
-            white_strategy = greedy_strategy
+            black_index = 0
+            white_index = 1
         else:
-            black_strategy = greedy_strategy
-            white_strategy = random_strategy
+            black_index = 1
+            white_index = 0
+
+        black_strategy = strategies[black_index]
+        white_strategy = strategies[white_index]
 
         (
             winner,
@@ -96,112 +106,85 @@ def run_benchmark(total_games, seed=42):
             white_time,
             black_moves,
             white_moves
-        ) = simulate_game(
-            black_strategy,
-            white_strategy
-        )
+        ) = simulate_game(black_strategy, white_strategy)
 
-        if black_strategy == random_strategy:
+        total_time[black_index] += black_time
+        total_time[white_index] += white_time
 
-            random_time += black_time
-            random_moves += black_moves
+        total_moves[black_index] += black_moves
+        total_moves[white_index] += white_moves
 
-            greedy_time += white_time
-            greedy_moves += white_moves
+        if winner == BLACK:
+            wins[black_index] += 1
+
+        elif winner == WHITE:
+            wins[white_index] += 1
 
         else:
-
-            greedy_time += black_time
-            greedy_moves += black_moves
-
-            random_time += white_time
-            random_moves += white_moves
-
-        if winner is None:
             draws += 1
-
-        else:
-
-            if winner == BLACK:
-                winning_strategy = black_strategy
-            else:
-                winning_strategy = white_strategy
-
-            if winning_strategy == random_strategy:
-                random_wins += 1
-            else:
-                greedy_wins += 1
 
     print("\nBenchmark Results")
     print("-------------------------")
+
     print("Total games:", total_games)
     print("Random seed:", seed)
-    print("Random wins:", random_wins)
-    print("Greedy wins:", greedy_wins)
-    print("Draws:", draws)
 
-    random_win_rate = (random_wins / total_games) * 100
-    greedy_win_rate = (greedy_wins / total_games) * 100
-    draw_rate = (draws / total_games) * 100
+    results = {
+        "total_games": total_games,
+        "seed": seed,
+        "draws": draws,
+        "strategies": []
+    }
 
-    print(f"\nRandom win rate: {random_win_rate:.2f}%")
-    print(f"Greedy win rate: {greedy_win_rate:.2f}%")
-    print(f"Draw rate: {draw_rate:.2f}%")
+    for i in range(2):
 
-    random_avg_time = (random_time / random_moves) * 1000
-    greedy_avg_time = (greedy_time / greedy_moves) * 1000
+        win_rate = (wins[i] / total_games) * 100
 
-    print("\nPerformance Analysis")
-    print("-------------------------")
-
-    print("Random total moves:", random_moves)
-    print("Greedy total moves:", greedy_moves)
-
-    print(f"Random total decision time: {random_time:.4f} s")
-    print(f"Greedy total decision time: {greedy_time:.4f} s")
-
-    print(f"Random average decision time: {random_avg_time:.4f} ms")
-    print(f"Greedy average decision time: {greedy_avg_time:.4f} ms")
-
-def compare_greedy_tiebreak(total_games=100, seed=42):
-
-    random.seed(seed)
-
-    def randomised_greedy(board, player):
-        return greedy_strategy(
-            board, player, random_tiebreak=True
-        )
-
-    black_wins = 0
-    white_wins = 0
-    draws = 0
-
-    for _ in range(total_games):
-
-        winner, _, _, _, _, _, _ = simulate_game(
-            randomised_greedy,
-            randomised_greedy
-        )
-
-        if winner == BLACK:
-            black_wins += 1
-
-        elif winner == WHITE:
-            white_wins += 1
-
+        if total_moves[i] > 0:
+            avg_time = (total_time[i] / total_moves[i]) * 1000
         else:
-            draws += 1
+            avg_time = 0.0
 
-    print("\nRandomised Greedy vs Randomised Greedy")
-    print("--------------------------------------")
-    print("Total games:", total_games)
-    print("Black wins:", black_wins)
-    print("White wins:", white_wins)
-    print("Draws:", draws)
+        print(f"\n{names[i]}")
+        print("Wins:", wins[i])
+        print(f"Win rate: {win_rate:.2f}%")
+        print("Total moves:", total_moves[i])
+        print(f"Total decision time: {total_time[i]:.4f} s")
+        print(f"Average decision time: {avg_time:.4f} ms")
+
+        results["strategies"].append({
+            "name": names[i],
+            "wins": wins[i],
+            "win_rate": win_rate,
+            "total_moves": total_moves[i],
+            "total_time": total_time[i],
+            "average_time_ms": avg_time
+        })
+
+    print("\nDraws:", draws)
+    print(f"Draw rate: {(draws / total_games) * 100:.2f}%")
+
+    return results
+
+
 
 
 if __name__ == "__main__":
 
-    run_benchmark(100, seed=42)
+    run_benchmark(
+        random_strategy,
+        greedy_strategy,
+        "Random",
+        "Greedy",
+        total_games=100,
+        seed=42
+    )
 
-    compare_greedy_tiebreak(100, seed=42)
+    run_benchmark(
+        greedy_strategy,
+        partial(minimax_strategy, depth=2),
+        "Greedy",
+        "Minimax (Depth 2)",
+        total_games=2,
+        seed=42
+    )

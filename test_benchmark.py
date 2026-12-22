@@ -1,7 +1,7 @@
 import unittest
 
 from benchmark import simulate_game, run_benchmark
-from ai import random_strategy, greedy_strategy
+from ai import random_strategy, greedy_strategy,minimax_strategy
 from board import BLACK, WHITE
 
 
@@ -52,12 +52,110 @@ class TestBenchmark(unittest.TestCase):
 
     def test_invalid_game_count(self):
 
-        with self.assertRaises(ValueError):
-            run_benchmark(0)
+        for count in (0, -5):
 
-        with self.assertRaises(ValueError):
-            run_benchmark(-5)
+            with self.assertRaises(ValueError):
+
+                run_benchmark(
+                    random_strategy,
+                    greedy_strategy,
+                    "Random",
+                    "Greedy",
+                    total_games=count
+            )
+    def test_total_results(self):
+
+        results = run_benchmark(
+            random_strategy,
+            greedy_strategy,
+            "Random",
+            "Greedy",
+            total_games=4
+    )
+
+        wins1 = results["strategies"][0]["wins"]
+        wins2 = results["strategies"][1]["wins"]
+        draws = results["draws"]
+
+        self.assertEqual(wins1 + wins2 + draws, 4)
+    def test_win_rates(self):
+
+        results = run_benchmark(
+            random_strategy,
+            greedy_strategy,
+            "Random",
+            "Greedy",
+            total_games=4
+    )
+
+        for strategy in results["strategies"]:
+
+            expected_rate = (
+                strategy["wins"] / results["total_games"]
+            ) * 100
+
+            self.assertAlmostEqual(
+                strategy["win_rate"],
+                expected_rate
+        )
 
 
+    def test_reproducibility(self):
+
+        results1 = run_benchmark(
+            random_strategy,
+            greedy_strategy,
+            "Random",
+            "Greedy",
+            total_games=4,
+            seed=42
+    )
+
+        results2 = run_benchmark(
+            random_strategy,
+            greedy_strategy,
+            "Random",
+            "Greedy",
+            total_games=4,
+            seed=42
+        )
+
+        self.assertEqual(
+            results1["draws"],
+            results2["draws"]
+    )
+
+        for i in range(2):
+
+            self.assertEqual(
+                results1["strategies"][i]["wins"],
+                results2["strategies"][i]["wins"]
+        )
+
+            self.assertEqual(
+                results1["strategies"][i]["total_moves"],
+                results2["strategies"][i]["total_moves"]
+        )
+    def test_minimax_benchmark(self):
+
+        results = run_benchmark(
+            greedy_strategy,
+            minimax_strategy,
+            "Greedy",
+            "Minimax",
+            total_games=2
+    )
+
+        self.assertEqual(results["total_games"], 2)
+
+        self.assertEqual(
+            results["strategies"][1]["name"],
+            "Minimax"
+    )
+
+        self.assertGreater(
+            results["strategies"][1]["total_moves"],
+            0
+    )
 if __name__ == "__main__":
     unittest.main()
