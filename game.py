@@ -1,4 +1,8 @@
+from ai import random_strategy
+
+
 from board import BLACK, WHITE, initial_board, print_board
+
 
 from rules import (
     opponent,
@@ -54,6 +58,7 @@ def play(black_strategy, white_strategy):
         board_copy = [row.copy() for row in board]
 
         row, col = strategy(board_copy, player)
+        print(f"{player} selected move: ({row}, {col})")
 
         if not make_move(board, row, col, player):
             print("Invalid move. Try again.")
@@ -85,7 +90,30 @@ def play(black_strategy, white_strategy):
 
 
 if __name__ == "__main__":
-    play(human_strategy, human_strategy)
+
+    print("Welcome to Othello!")
+    print("1. Human vs Human")
+    print("2. Human vs Computer")
+    print("3. Computer vs Computer")
+
+    while True:
+
+        choice = input("Select game mode: ")
+
+        if choice == "1":
+            play(human_strategy, human_strategy)
+            break
+
+        elif choice == "2":
+            play(human_strategy, random_strategy)
+            break
+
+        elif choice == "3":
+            play(random_strategy, random_strategy)
+            break
+
+        else:
+            print("Invalid choice. Try again.")
 
 
 

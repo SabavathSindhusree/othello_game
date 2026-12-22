@@ -29,8 +29,10 @@ def initial_board():
     return board
 
 def print_board(board):
-    for row in board:
-        print(" ".join(row))
+    print("  " + " ".join(str(i) for i in range(BOARD_SIZE)))
+
+    for index, row in enumerate(board):
+        print(index, " ".join(row))
 
 def is_valid_position(row, col):
     return 0 <= row < BOARD_SIZE and 0 <= col < BOARD_SIZE
