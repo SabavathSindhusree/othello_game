@@ -163,7 +163,45 @@ def run_benchmark(total_games, seed=42):
     print(f"Random average decision time: {random_avg_time:.4f} ms")
     print(f"Greedy average decision time: {greedy_avg_time:.4f} ms")
 
+def compare_greedy_tiebreak(total_games=100, seed=42):
+
+    random.seed(seed)
+
+    def randomised_greedy(board, player):
+        return greedy_strategy(
+            board, player, random_tiebreak=True
+        )
+
+    black_wins = 0
+    white_wins = 0
+    draws = 0
+
+    for _ in range(total_games):
+
+        winner, _, _, _, _, _, _ = simulate_game(
+            randomised_greedy,
+            randomised_greedy
+        )
+
+        if winner == BLACK:
+            black_wins += 1
+
+        elif winner == WHITE:
+            white_wins += 1
+
+        else:
+            draws += 1
+
+    print("\nRandomised Greedy vs Randomised Greedy")
+    print("--------------------------------------")
+    print("Total games:", total_games)
+    print("Black wins:", black_wins)
+    print("White wins:", white_wins)
+    print("Draws:", draws)
+
 
 if __name__ == "__main__":
 
-    run_benchmark(100,seed=42)
+    run_benchmark(100, seed=42)
+
+    compare_greedy_tiebreak(100, seed=42)

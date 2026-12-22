@@ -267,6 +267,56 @@ class TestEngine(unittest.TestCase):
 
         self.assertEqual(self.board, original)
 
+    def test_greedy_default_tiebreak(self):
+
+        self.assertEqual(
+            greedy_strategy(self.board, BLACK),
+            (2, 4)
+        )
+    def test_randomised_greedy_maximum_capture(self):
+
+        board = [[EMPTY for _ in range(8)] for _ in range(8)]
+
+        board[0][1] = WHITE
+        board[0][2] = WHITE
+        board[0][3] = BLACK
+
+        board[4][1] = WHITE
+        board[4][2] = WHITE
+        board[4][3] = BLACK
+
+        board[7][1] = WHITE
+        board[7][2] = BLACK
+
+        expected_moves = [(0, 0), (4, 0)]
+
+        for _ in range(20):
+
+            move = greedy_strategy(
+                board, BLACK, random_tiebreak=True
+            )
+
+            self.assertIn(move, expected_moves)
+    def test_randomised_greedy_no_moves(self):
+
+        board = [[BLACK for _ in range(8)] for _ in range(8)]
+
+        self.assertIsNone(
+            greedy_strategy(
+                board, WHITE, random_tiebreak=True
+            )
+        )
+    def test_randomised_greedy_board_unchanged(self):
+
+        original_board = [row.copy() for row in self.board]
+
+        greedy_strategy(
+            self.board, BLACK, random_tiebreak=True
+        )
+
+        self.assertEqual(self.board, original_board)
+    
+
 
 if __name__ == "__main__":
     unittest.main()
