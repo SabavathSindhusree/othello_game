@@ -1,4 +1,11 @@
-from ai import random_strategy, greedy_strategy
+from functools import partial
+
+from ai import (
+    random_strategy,
+    greedy_strategy,
+    minimax_strategy
+)
+
 
 
 from board import BLACK, WHITE, initial_board, print_board
@@ -32,6 +39,66 @@ def human_strategy(board, player):
 
         except ValueError:
             print("Enter two integers separated by a space.")
+
+
+
+def select_strategy(player_name):
+
+    print(f"\nSelect {player_name} player:")
+
+    print("1. Human")
+    print("2. Computer (Random)")
+    print("3. Computer (Greedy)")
+    print("4. Computer (Randomised Greedy)")
+    print("5. Computer (Minimax)")
+
+    while True:
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            return human_strategy, "Human"
+
+        elif choice == "2":
+            return random_strategy, "Random"
+
+        elif choice == "3":
+            return greedy_strategy, "Greedy"
+
+        elif choice == "4":
+
+            strategy = partial(
+                greedy_strategy,
+                random_tiebreak=True
+            )
+
+            return strategy, "Randomised Greedy"
+
+        elif choice == "5":
+
+            while True:
+
+                try:
+                    depth = int(
+                        input("Enter search depth (1-4): ")
+                    )
+
+                    if 1 <= depth <= 4:
+
+                        strategy = partial(
+                            minimax_strategy,
+                            depth=depth
+                        )
+
+                        return strategy, f"Minimax (Depth {depth})"
+
+                    print("Depth must be between 1 and 4.")
+
+                except ValueError:
+                    print("Enter a valid integer.")
+
+        else:
+            print("Invalid choice. Try again.")
 
 
 def play(black_strategy, white_strategy):
@@ -92,43 +159,14 @@ def play(black_strategy, white_strategy):
 if __name__ == "__main__":
 
     print("Welcome to Othello!")
-    print()
 
-    print("1. Human vs Human")
-    print("2. Human vs Computer (Random)")
-    print("3. Human vs Computer (Greedy)")
-    print("4. Computer (Random) vs Computer (Random)")
-    print("5. Computer (Random) vs Computer (Greedy)")
-    print("6. Computer (Greedy) vs Computer (Greedy)")
-    print()
+    black_strategy, black_name = select_strategy("Black")
 
-    while True:
+    white_strategy, white_name = select_strategy("White")
 
-        choice = input("Select game mode: ")
+    print("\nSelected Match")
+    print("-------------------------")
+    print(f"Black: {black_name}")
+    print(f"White: {white_name}")
 
-        if choice == "1":
-            play(human_strategy, human_strategy)
-            break
-
-        elif choice == "2":
-            play(human_strategy, random_strategy)
-            break
-
-        elif choice == "3":
-            play(human_strategy, greedy_strategy)
-            break
-
-        elif choice == "4":
-            play(random_strategy, random_strategy)
-            break
-
-        elif choice == "5":
-            play(random_strategy, greedy_strategy)
-            break
-
-        elif choice == "6":
-            play(greedy_strategy, greedy_strategy)
-            break
-
-        else:
-            print("Invalid choice. Try again.")
+    play(black_strategy, white_strategy)
